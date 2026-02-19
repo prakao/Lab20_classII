@@ -13,8 +13,23 @@ class Equipment{
 	int def;
 	public:
 		Equipment(int,int,int);
-		vector<int> getStat();			
+		vector<int> getStat();	
+
 };
+
+Equipment::Equipment(int Qhpmax,int Qatk,int Qdef){
+	hpmax=Qhpmax;
+	atk=Qatk;
+	def=Qdef;
+}
+
+vector<int> Equipment::getStat(){
+	vector<int>Stat;
+	Stat.push_back(hpmax);
+	Stat.push_back(atk);
+	Stat.push_back(def);
+	return Stat;
+}
 
 class Unit{
 		string name;
@@ -40,6 +55,28 @@ class Unit{
 		void equip(Equipment *);  
 };
 
+void Unit::equip(Equipment *E){
+	if(equipment!=NULL){
+		vector<int>oldState=equipment->getStat();
+		hpmax -= oldState[0];
+		atk -=oldState[1];
+		def -= oldState[2];
+	}
+
+	equipment=E;
+
+	if(equipment!=NULL){
+		vector<int>NewState=equipment->getStat();
+		hpmax+=NewState[0];
+		atk+=NewState[1];
+		def+=NewState[2];
+	}
+
+	if(hp>hpmax){
+		hp=hpmax;
+	}
+}
+
 Unit::Unit(string t,string n){ 
 	type = t;
 	name = n;
@@ -54,6 +91,7 @@ Unit::Unit(string t,string n){
 	}
 	hp = hpmax;	
 	guard_on = false;
+	dodge_on=false;
 	equipment = NULL;
 }
 
@@ -74,6 +112,7 @@ void Unit::showStatus(){
 
 void Unit::newTurn(){
 	guard_on = false; 
+	dodge_on=false;
 }
 
 int Unit::beAttacked(int oppatk){
@@ -82,6 +121,16 @@ int Unit::beAttacked(int oppatk){
 		dmg = oppatk-def;	
 		if(guard_on) dmg = dmg/3;
 	}	
+
+	if(dodge_on){
+		int roll=rand()%2+1;
+		if(roll==1){
+			dmg=0;
+		}else{
+			dmg*=2;
+		}
+	}
+
 	hp -= dmg;
 	if(hp <= 0){hp = 0;}
 	
@@ -90,6 +139,15 @@ int Unit::beAttacked(int oppatk){
 
 int Unit::attack(Unit &opp){
 	return opp.beAttacked(atk);
+}
+
+int Unit::ultimateAttack(Unit&opp){
+	int ulti=2*atk;
+	return opp.beAttacked(ulti);
+}
+
+void Unit::dodge(){
+	dodge_on=true;
 }
 
 int Unit::heal(){
